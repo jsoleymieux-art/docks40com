@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EG Entertainment — Plan Communication</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f4f0; min-height: 100vh; }
+.app { max-width: 680px; margin: 0 auto; min-height: 100vh; background: #f5f4f0; position: relative; }
+
+/* HEADER */
+.header { background: #fff; border-bottom: 1px solid #e8e6e0; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; position: sticky; top: 0; z-index: 5; }
+.logo { font-size: 15px; font-weight: 600; letter-spacing: -0.02em; color: #1a1a1a; }
+.logo span { color: #D85A30; }
+.tabs { display: flex; gap: 3px; background: #f0ede8; border-radius: 8px; padding: 3px; }
+.tab { padding: 5px 13px; border-radius: 6px; font-size: 13px; cursor: pointer; color: #888; border: none; background: none; transition: all 0.15s; }
+.tab.active { background: #fff; color: #1a1a1a; font-weight: 500; border: 1px solid #e0ddd8; }
+
+/* SCREENS */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* HOME */
+.home-content { padding: 16px 20px 40px; }
+.btn-new-event { display: flex; align-items: center; gap: 10px; width: 100%; padding: 14px 16px; background: #D85A30; color: white; border: none; border-radius: 12px; font-size: 14px; font-weight: 500; cursor: pointer; margin-bottom: 20px; transition: opacity 0.15s; }
+.btn-new-event:hover { opacity: 0.88; }
+.btn-new-event .plus { width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center; font-size: 20px; line-height: 1; }
+.section-label { font-size: 11px; font-weight: 600; color: #aaa; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+.event-card { background: #fff; border: 1px solid #e8e6e0; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; cursor: pointer; transition: border-color 0.15s; display: flex; align-items: center; gap: 12px; }
+.event-card:hover { border-color: #D85A30; }
+.event-date-badge { width: 44px; text-align: center; flex-shrink: 0; }
+.event-date-badge .day { font-size: 22px; font-weight: 600; color: #D85A30; line-height: 1; }
+.event-date-badge .month { font-size: 10px; text-transform: uppercase; color: #aaa; letter-spacing: 0.06em; }
+.event-info { flex: 1; min-width: 0; }
+.event-name { font-size: 14px; font-weight: 500; color: #1a1a1a; }
+.event-meta { font-size: 12px; color: #aaa; margin-top: 2px; }
+.event-progress { display: flex; gap: 6px; margin-top: 6px; align-items: center; }
+.prog-bar { flex: 1; height: 3px; background: #f0ede8; border-radius: 2px; overflow: hidden; }
+.prog-fill { height: 100%; background: #D85A30; border-radius: 2px; transition: width 0.3s; }
+.prog-label { font-size: 11px; color: #aaa; white-space: nowrap; }
+.chevron { color: #ccc; font-size: 16px; }
+
+/* MODAL */
+.modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 100; align-items: center; justify-content: center; }
+.modal-backdrop.open { display: flex; }
+.modal { background: #fff; border-radius: 14px; border: 1px solid #e8e6e0; padding: 22px; width: 320px; max-width: 90vw; position: relative; z-index: 101; box-shadow: 0 8px 32px rgba(0,0,0,0.12); }
+.modal-title { font-size: 15px; font-weight: 600; margin-bottom: 16px; color: #1a1a1a; }
+.field-label { font-size: 11px; color: #aaa; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; margin-top: 12px; }
+.field-label:first-of-type { margin-top: 0; }
+.inp { width: 100%; padding: 9px 11px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; background: #fff; color: #1a1a1a; font-family: inherit; transition: border-color 0.15s; }
+.inp:focus { outline: none; border-color: #D85A30; }
+.modal-actions { display: flex; gap: 8px; margin-top: 18px; }
+.btn-cancel { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 8px; background: none; font-size: 13px; cursor: pointer; color: #888; font-family: inherit; }
+.btn-cancel:hover { background: #f5f4f0; }
+.btn-create { flex: 2; padding: 10px; background: #D85A30; color: white; border: none; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; font-family: inherit; }
+.btn-create:hover { opacity: 0.88; }
+
+/* PLAN SCREEN */
+.plan-top { background: #fff; border-bottom: 1px solid #e8e6e0; padding: 12px 16px; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 5; }
+.btn-back { border: none; background: none; cursor: pointer; color: #D85A30; font-size: 13px; font-weight: 500; padding: 4px 0; white-space: nowrap; font-family: inherit; }
+.plan-evt-name { font-size: 14px; font-weight: 500; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #1a1a1a; }
+.plan-evt-date { font-size: 12px; color: #aaa; }
+.plan-search { padding: 10px 16px 4px; background: #f5f4f0; }
+.plan-search input { width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; background: #fff; color: #1a1a1a; font-family: inherit; }
+.plan-search input:focus { outline: none; border-color: #D85A30; }
+.plan-content { padding: 8px 16px 40px; }
+.cat-block { margin-bottom: 6px; }
+.cat-hdr { display: flex; align-items: center; gap: 8px; padding: 8px 4px 5px; cursor: pointer; user-select: none; }
+.cat-title { font-size: 11px; font-weight: 600; color: #aaa; text-transform: uppercase; letter-spacing: 0.08em; flex: 1; }
+.cat-count { font-size: 11px; color: #bbb; }
+.cat-arrow { font-size: 9px; color: #bbb; transition: transform 0.2s; display: inline-block; }
+.cat-arrow.open { transform: rotate(90deg); }
+.lines-wrap { display: none; }
+.lines-wrap.open { display: block; }
+.line-row { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #e8e6e0; border-radius: 8px; padding: 9px 12px; margin-bottom: 5px; transition: all 0.15s; }
+.line-row.done { border-color: #5DCAA5; background: #f0faf6; }
+.line-name { flex: 1; font-size: 13px; color: #1a1a1a; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.line-row.done .line-name { color: #0F6E56; }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #ddd; flex-shrink: 0; }
+.line-row.done .status-dot { background: #1D9E75; border-color: #1D9E75; }
+.btn-plus { width: 26px; height: 26px; border-radius: 50%; border: 1px solid #ddd; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #aaa; font-size: 17px; line-height: 1; transition: all 0.15s; flex-shrink: 0; font-family: inherit; }
+.btn-plus:hover { background: #FAECE7; border-color: #D85A30; color: #D85A30; }
+.line-row.done .btn-plus { border-color: #1D9E75; color: #1D9E75; font-size: 12px; }
+.progress-badge { font-size: 12px; color: #aaa; white-space: nowrap; }
+
+/* SIDE PANEL */
+.panel-overlay { display: none; position: fixed; inset: 0; z-index: 50; }
+.panel-overlay.open { display: block; }
+.panel-bg { position: absolute; inset: 0; background: rgba(0,0,0,0.18); }
+.panel { position: absolute; right: 0; top: 0; bottom: 0; width: 300px; max-width: 90vw; background: #fff; border-left: 1px solid #e8e6e0; display: flex; flex-direction: column; box-shadow: -4px 0 20px rgba(0,0,0,0.08); }
+.panel-hdr { padding: 13px 14px; border-bottom: 1px solid #e8e6e0; display: flex; align-items: center; justify-content: space-between; background: #fff; }
+.panel-hdr-title { font-size: 13px; font-weight: 500; color: #1a1a1a; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.btn-x { border: none; background: none; cursor: pointer; color: #aaa; font-size: 22px; line-height: 1; padding: 0 4px; font-family: inherit; }
+.panel-body { padding: 14px; overflow-y: auto; flex: 1; }
+.how-box { background: #f5f4f0; border-radius: 8px; padding: 10px 12px; font-size: 12px; color: #666; line-height: 1.6; }
+.inp-ta { width: 100%; padding: 8px 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; background: #fff; color: #1a1a1a; font-family: inherit; resize: vertical; min-height: 60px; }
+.inp-ta:focus { outline: none; border-color: #D85A30; }
+.btn-validate { width: 100%; padding: 10px; background: #1D9E75; color: white; border: none; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; margin-top: 12px; font-family: inherit; }
+.btn-validate:hover { opacity: 0.88; }
+.prev-actions { margin-top: 14px; border-top: 1px solid #e8e6e0; padding-top: 12px; }
+.prev-item { padding: 6px 0; border-bottom: 1px solid #f0ede8; }
+.prev-item:last-child { border-bottom: none; }
+
+/* HISTORY */
+.hist-event { background: #fff; border: 1px solid #e8e6e0; border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+.hist-event-hdr { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.tag-done { font-size: 11px; padding: 2px 8px; border-radius: 20px; background: #f0faf6; color: #0F6E56; border: 1px solid #5DCAA5; }
+
+.empty { text-align: center; padding: 40px 16px; color: #aaa; font-size: 13px; line-height: 1.8; }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- HEADER -->
+  <div class="header" id="main-header">
+    <div class="logo"><span>EG</span> Entertainment</div>
+    <div class="tabs">
+      <button class="tab active" onclick="gotoHome(this)">Événements</button>
+      <button class="tab" onclick="gotoHistory(this)">Historique</button>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">
+      <button onclick="exportData()" style="padding:5px 9px;font-size:12px;border:1px solid #ddd;border-radius:7px;background:#fff;cursor:pointer;color:#555;font-family:inherit;white-space:nowrap;">💾 Sauvegarder</button>
+      <label style="padding:5px 9px;font-size:12px;border:1px solid #D85A30;border-radius:7px;background:#fff;cursor:pointer;color:#D85A30;font-family:inherit;white-space:nowrap;">📂 Charger<input type="file" accept=".json" onchange="importData(event)" style="display:none;"></label>
+    </div>
+  </div>
+
+  <!-- SCREEN HOME -->
+  <div class="screen active" id="screen-home">
+    <div class="home-content">
+      <button class="btn-new-event" onclick="openModal()">
+        <div class="plus">+</div>
+        Créer un nouvel événement
+      </button>
+      <div class="section-label" id="evt-label" style="display:none;">Événements</div>
+      <div id="events-list"></div>
+    </div>
+  </div>
+
+  <!-- SCREEN HISTORY -->
+  <div class="screen" id="screen-history">
+    <div class="home-content">
+      <div class="section-label">Toutes les actions menées</div>
+      <div id="history-list"></div>
+    </div>
+  </div>
+
+  <!-- SCREEN PLAN -->
+  <div class="screen" id="screen-plan">
+    <div class="plan-top">
+      <button class="btn-back" onclick="gotoHome(null)">← Retour</button>
+      <div style="flex:1;min-width:0;">
+        <div class="plan-evt-name" id="plan-name"></div>
+        <div class="plan-evt-date" id="plan-date"></div>
+      </div>
+      <div class="progress-badge" id="plan-prog"></div>
+    </div>
+    <div class="plan-search"><input placeholder="Rechercher un média..." oninput="filterPlan(this.value)" id="plan-search-inp" /></div>
+    <div class="plan-content" id="plan-content"></div>
+    <!-- Panel -->
+    <div class="panel-overlay" id="panel-overlay">
+      <div class="panel-bg" onclick="closePanel()"></div>
+      <div class="panel">
+        <div class="panel-hdr">
+          <div class="panel-hdr-title" id="panel-title"></div>
+          <button class="btn-x" onclick="closePanel()">×</button>
+        </div>
+        <div class="panel-body" id="panel-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="modal-backdrop" onclick="handleBackdropClick(event)">
+    <div class="modal">
+      <div class="modal-title">Nouvel événement</div>
+      <div class="field-label">Nom de l'événement</div>
+      <input class="inp" id="new-name" placeholder="Ex: Soirée Opening Juin" />
+      <div class="field-label">Date de l'événement</div>
+      <input class="inp" type="date" id="new-date" />
+      <div class="field-label">Type (optionnel)</div>
+      <input class="inp" id="new-type" placeholder="Ex: Concert, Club, Dîner-spectacle..." />
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal()">Annuler</button>
+        <button class="btn-create" onclick="creerEvenement()">Créer → Plan média</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────
+const CATS = [
+  { id:'ecran', label:'Écran', icon:'📺', items:[
+    {id:'ec1', name:'Écran D40', how:'Programmer l\'affichage J-10. Formats: 16:9, MP4 ou JPEG. Diffusion dès J-7.'}
+  ]},
+  { id:'social', label:'Publications réseaux sociaux', icon:'📱', items:[
+    {id:'s1', name:'D40 Instagram + Facebook', how:'Teaser J-21, affiche J-14, stories quotidiennes J-7 à J-0. Lien billetterie en bio.'},
+    {id:'s2', name:'D40 TikTok', how:'Reel teaser J-14, behind-the-scenes J-3, live ou recap le soir J. Format vertical 9:16.'},
+    {id:'s3', name:'Culturel Instagram', how:'Envoyer visuels + brief J-15. Story + post feed. Partenariat contenu.'},
+    {id:'s4', name:'Le Bonbon Instagram', how:'Agenda événements. Visuel carré 1080×1080 + texte 150 mots.'},
+    {id:'s5', name:'Lyon Clubbing Instagram', how:'Affiche + infos J-10. Story interactive (sondage, compte à rebours).'},
+    {id:'s6', name:'Lyon Resto Instagram + Facebook', how:'Package soirée + dîner si applicable. Brief J-14 avec visuels.'},
+    {id:'s7', name:'Lyon Mag Instagram + Facebook', how:'Dossier presse complet J-15. Post événement + story.'},
+    {id:'s8', name:'Lyon Femme Instagram + Facebook', how:'Visuels soignés + angle éditorial femme.'},
+    {id:'s9', name:'Lyon Foot Instagram + Facebook', how:'Brief ciblé afterwork/sport culture.'},
+    {id:'s10', name:'Radio Espace Instagram + Facebook', how:'Publication croisée + jeu concours places à gagner.'},
+  ]},
+  { id:'canal', label:'Canaux Instagram', icon:'📡', items:[
+    {id:'c1', name:'Radio Espace', how:'Story 1080×1920 + texte 60 car max. Swipe-up billetterie.'},
+    {id:'c2', name:'Jazz', how:'Audience CSP+. Ton élégant, culturel. Visuel soigné.'},
+    {id:'c3', name:'Générations', how:'Audience 25-45 ans. Story dynamique. Swipe-up billetterie.'},
+    {id:'c4', name:'D40 Soir et Club (à créer)', how:'Canal à créer. Charte graphique nocturne. Audience clubbers 20-35 ans Lyon.'},
+    {id:'c5', name:'Lyon Femmes', how:'Lifestyle, sorties. Angle: soirée entre amies, tenues. Ton chaleureux.'},
+  ]},
+  { id:'web', label:'Web', icon:'🌐', items:[
+    {id:'w1', name:'D40 (site)', how:'Mettre à jour page événements + bannière homepage. Vérifier lien billetterie J-14.'},
+    {id:'w2', name:'Docks Live Session', how:'Créer/mettre à jour la fiche événement. Coordonner avec équipe web.'},
+    {id:'w3', name:'Lyon Clubbing', how:'Fiche événement lyonclubbing.com. Délai: J-21. Visuel 16:9 + description 200 mots.'},
+    {id:'w4', name:'Lyon Resto', how:'Fiche lieu + événement. Contact: agenda@lyonresto.com'},
+    {id:'w5', name:'Lyon Mag', how:'Dossier presse pour article + agenda web. Contact rédac chef J-21.'},
+    {id:'w6', name:'Lyon Femme', how:'Article lifestyle ou agenda. Angle féminin. Visuels indispensables.'},
+    {id:'w7', name:'Lyon Foot', how:'Agenda sorties afterwork. Brief ciblé.'},
+    {id:'w8', name:'Radio Espace', how:'Fiche sur radioespace.com + agenda en ligne. Coordonner avec chargé comm.'},
+  ]},
+  { id:'presse', label:'Presse', icon:'📰', items:[
+    {id:'pr1', name:'Lyon Poche', how:'Fiche agenda: titre, date, lieu, tarif, 100 mots. Délai J-21.'},
+    {id:'pr2', name:'Lyon Mag', how:'Contacter J-45 pour encart agenda ou article. Dossier presse + photos HD.'},
+    {id:'pr3', name:'Lyon Capital', how:'Angle: impact culturel, chiffres. Contact rédaction pour article ou brève.'},
+    {id:'pr4', name:'Tribune Lyon', how:'CP J-15. Proposer interview dirigeant EG pour angle entreprise culturelle.'},
+    {id:'pr5', name:'Lyon Décideurs', how:'Cible BtoB. Angle: réseau, partenariats, mécénat. redaction@lyondecideurs.com'},
+    {id:'pr6', name:'Nouveau Lyon', how:'Agenda sorties. Fiche événement + visuel. Délai J-14.'},
+    {id:'pr7', name:'Sixtynine', how:'Magazine lifestyle. Ton tendance, festif. Dossier presse + photos ambiance.'},
+    {id:'pr8', name:'Lyon People', how:'Accréditation photographe le soir J + reportage post-événement.'},
+  ]},
+  { id:'radio', label:'Radios', icon:'📻', items:[
+    {id:'r1', name:'Radio Espace', how:'Spot J-7 à J-0, passage en direct J-1, jeu concours places, post-event interview.'},
+    {id:'r2', name:'Jazz', how:'Spot + mention agenda. Proposer accès presse le soir.'},
+    {id:'r3', name:'Virgin Radio', how:'Spot local + jeu concours. Délai réservation J-21.'},
+    {id:'r4', name:'M Radio', how:'Spot régional + mention agenda. lyon@mradio.fr'},
+    {id:'r5', name:'Générations', how:'Spot + jeu concours. Bonne couverture soirées culturelles.'},
+    {id:'r6', name:'Tonic Radio', how:'Spot + partenariat. commercial@tonicradio.fr'},
+  ]},
+  { id:'urban', label:'Marketing urbain', icon:'🏙️', items:[
+    {id:'u1', name:'Distribution flyers', how:'Zones: Presqu\'île, Confluence, Guillotière, Part-Dieu. 2 000–5 000 ex. J-14 à J-7.'},
+  ]},
+  { id:'mailing', label:'Mailing', icon:'📧', items:[
+    {id:'ml1', name:'Liste midi D40', how:'Envoyer J-7. Objet accrocheur. CTA: réservation table ou programme.'},
+    {id:'ml2', name:'Liste soir D40 (ven & sam)', how:'Envoyer J-5 à J-3. Heure: mardi ou jeudi 18h. CTA: billetterie ou resa.'},
+    {id:'ml3', name:'Liste Docks Live Session', how:'Envoyer J-10. Angle: expérience musicale live. CTA: billetterie.'},
+    {id:'ml4', name:'Liste Radio Espace', how:'Co-mailing J-7. Mention partenariat Radio Espace.'},
+    {id:'ml5', name:'Liste Lyon Mag', how:'Mailing J-10. Angle: événement culturel incontournable.'},
+    {id:'ml6', name:'Liste Générations Lyon', how:'Co-mailing J-7. Jeu concours intégré recommandé.'},
+    {id:'ml7', name:'Liste Virgin Lyon', how:'Mailing J-7. Angle: soirée festive, line-up.'},
+    {id:'ml8', name:'Liste Jazz Lyon', how:'Mailing soigné, ton élégant. Envoyer J-10.'},
+    {id:'ml9', name:'Liste M Radio Lyon', how:'Mailing J-7. CTA billetterie ou infos pratiques.'},
+    {id:'ml10', name:'Liste Les Lyonnaises 2026', how:'Angle lifestyle, expérience. Visuels soignés, ton chaleureux. J-7.'},
+    {id:'ml11', name:'Liste concert Bron', how:'Envoyer J-10. Mettre en avant l\'aspect artistique.'},
+    {id:'ml12', name:'Liste VIP BtoB EG ACTIVE', how:'Invitation personnalisée, ton exclusif. Envoyer J-14. Accès VIP, tarif préférentiel.'},
+    {id:'ml13', name:'Mailing Tonic Radio (à confirmer)', how:'Vérifier disponibilité + conditions co-mailing. commercial@tonicradio.fr'},
+  ]},
+  { id:'sms', label:'SMS / WhatsApp', icon:'💬', items:[
+    {id:'sm1', name:'Restauration midi D40', how:'SMS J-3. 160 car. Envoyer 10h–12h. CTA: lien réservation.'},
+    {id:'sm2', name:'Restauration soir D40', how:'SMS J-2 ou J-1. Envoyer 17h–19h. CTA: "Réservez votre table".'},
+    {id:'sm3', name:'Clubbing (téléphone rouge)', how:'WhatsApp J-2. Message exclusif, accès prioritaire, guest list. Ton: complice.'},
+    {id:'sm4', name:'VIP (mémo DV JACQUET)', how:'WhatsApp nominatif. Invitation privée, ton très exclusif. Selon mémo DV JACQUET.'},
+  ]},
+  { id:'fichier', label:'Fichiers & Annuaires', icon:'📋', items:[
+    {id:'fi1', name:'Annuaire Leaders Lyon 2026', how:'Source Lyon Décideurs. Invitations BtoB ciblées, mécénat, institutionnel. Mail nominatif.'},
+  ]},
+];
+
+// ── STATE (in-memory, fonctionne sans serveur) ────────────────────────────
+var state = { events: [], actions: {} };
+var currentEventId = null;
+var currentItem = null;
+var openCats = { social: true, mailing: true };
+
+function getAllItems() { return CATS.reduce(function(a,c){ return a.concat(c.items); }, []); }
+var TOTAL = getAllItems().length;
+
+function fmtDate(d) {
+  if (!d) return '';
+  var p = d.split('-');
+  return p[2]+'/'+p[1]+'/'+p[0];
+}
+function dateBadge(d) {
+  if (!d) return { day:'?', month:'?' };
+  var p = d.split('-');
+  var months = ['jan','fév','mars','avr','mai','juin','juil','août','sep','oct','nov','déc'];
+  return { day: parseInt(p[2]), month: months[parseInt(p[1])-1] };
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────────────
+function openModal() {
+  var today = new Date().toISOString().split('T')[0];
+  document.getElementById('new-name').value = '';
+  document.getElementById('new-date').value = today;
+  document.getElementById('new-type').value = '';
+  document.getElementById('modal-backdrop').classList.add('open');
+  setTimeout(function(){ document.getElementById('new-name').focus(); }, 50);
+}
+function closeModal() {
+  document.getElementById('modal-backdrop').classList.remove('open');
+}
+function handleBackdropClick(e) {
+  if (e.target === document.getElementById('modal-backdrop')) closeModal();
+}
+
+function creerEvenement() {
+  var name = document.getElementById('new-name').value.trim();
+  var date = document.getElementById('new-date').value;
+  var type = document.getElementById('new-type').value.trim();
+  if (!name) { alert('Merci de saisir un nom pour l\'événement.'); document.getElementById('new-name').focus(); return; }
+  if (!date) { alert('Merci de saisir une date.'); document.getElementById('new-date').focus(); return; }
+  var evt = { id: 'e' + Date.now(), name: name, date: date, type: type };
+  state.events.unshift(evt);
+  state.actions[evt.id] = [];
+  closeModal();
+  openPlan(evt.id);
+}
+
+// ── SCREENS ───────────────────────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+  document.getElementById('screen-' + id).classList.add('active');
+  var header = document.getElementById('main-header');
+  header.style.display = id === 'plan' ? 'none' : 'flex';
+}
+
+function gotoHome(btn) {
+  if (btn) {
+    document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+    btn.classList.add('active');
+  }
+  showScreen('home');
+  renderHome();
+}
+
+function gotoHistory(btn) {
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  showScreen('history');
+  renderHistory();
+}
+
+// ── HOME ──────────────────────────────────────────────────────────────────
+function renderHome() {
+  var el = document.getElementById('events-list');
+  var lbl = document.getElementById('evt-label');
+  if (!state.events.length) {
+    lbl.style.display = 'none';
+    el.innerHTML = '<div class="empty">Aucun événement pour l\'instant.<br>Cliquez sur le bouton orange pour commencer.</div>';
+    return;
+  }
+  lbl.style.display = 'block';
+  el.innerHTML = state.events.map(function(evt) {
+    var acts = state.actions[evt.id] || [];
+    var doneIds = {};
+    acts.forEach(function(a){ doneIds[a.itemId] = true; });
+    var done = Object.keys(doneIds).length;
+    var pct = Math.round(done / TOTAL * 100);
+    var b = dateBadge(evt.date);
+    return '<div class="event-card" onclick="openPlan(\'' + evt.id + '\')">' +
+      '<div class="event-date-badge"><div class="day">' + b.day + '</div><div class="month">' + b.month + '</div></div>' +
+      '<div class="event-info">' +
+        '<div class="event-name">' + esc(evt.name) + '</div>' +
+        '<div class="event-meta">' + (evt.type ? esc(evt.type) + ' · ' : '') + done + ' action' + (done!==1?'s':'') + ' / ' + TOTAL + ' lignes</div>' +
+        '<div class="event-progress"><div class="prog-bar"><div class="prog-fill" style="width:' + pct + '%"></div></div><div class="prog-label">' + pct + '%</div></div>' +
+      '</div>' +
+      '<div class="chevron">›</div>' +
+    '</div>';
+  }).join('');
+}
+
+// ── PLAN ──────────────────────────────────────────────────────────────────
+function openPlan(evtId) {
+  currentEventId = evtId;
+  var evt = state.events.find(function(e){ return e.id === evtId; });
+  document.getElementById('plan-name').textContent = evt.name;
+  document.getElementById('plan-date').textContent = (evt.type ? evt.type + ' — ' : '') + fmtDate(evt.date);
+  document.getElementById('plan-search-inp').value = '';
+  showScreen('plan');
+  renderPlan('');
+}
+
+function filterPlan(q) { renderPlan(q); }
+
+function renderPlan(filter) {
+  var el = document.getElementById('plan-content');
+  var q = (filter || '').toLowerCase();
+  var acts = state.actions[currentEventId] || [];
+  var doneMap = {};
+  acts.forEach(function(a){ doneMap[a.itemId] = true; });
+  var done = Object.keys(doneMap).length;
+  document.getElementById('plan-prog').textContent = done + ' / ' + TOTAL;
+  var html = '';
+  CATS.forEach(function(cat) {
+    var items = q ? cat.items.filter(function(i){ return i.name.toLowerCase().indexOf(q) > -1 || cat.label.toLowerCase().indexOf(q) > -1; }) : cat.items;
+    if (!items.length) return;
+    var isOpen = q ? true : !!openCats[cat.id];
+    var catDone = items.filter(function(i){ return doneMap[i.id]; }).length;
+    html += '<div class="cat-block">' +
+      '<div class="cat-hdr" onclick="toggleCat(\'' + cat.id + '\',this)">' +
+        '<span style="font-size:13px">' + cat.icon + '</span>' +
+        '<span class="cat-title">' + cat.label + '</span>' +
+        '<span class="cat-count">' + (catDone > 0 ? '✓' + catDone + ' / ' : '') + items.length + '</span>' +
+        '<span class="cat-arrow' + (isOpen ? ' open' : '') + '">▶</span>' +
+      '</div>' +
+      '<div class="lines-wrap' + (isOpen ? ' open' : '') + '" id="lines-' + cat.id + '">';
+    items.forEach(function(i) {
+      var done = doneMap[i.id];
+      html += '<div class="line-row' + (done ? ' done' : '') + '">' +
+        '<div class="status-dot"></div>' +
+        '<div class="line-name">' + esc(i.name) + '</div>' +
+        '<button class="btn-plus" onclick="openPanel(\'' + i.id + '\',\'' + cat.id + '\')">' + (done ? '✓' : '+') + '</button>' +
+      '</div>';
+    });
+    html += '</div></div>';
+  });
+  el.innerHTML = html;
+}
+
+function toggleCat(id, hdr) {
+  var wrap = document.getElementById('lines-' + id);
+  var arrow = hdr.querySelector('.cat-arrow');
+  if (openCats[id]) {
+    delete openCats[id];
+    wrap.classList.remove('open');
+    arrow.classList.remove('open');
+  } else {
+    openCats[id] = true;
+    wrap.classList.add('open');
+    arrow.classList.add('open');
+  }
+}
+
+// ── PANEL ─────────────────────────────────────────────────────────────────
+function openPanel(itemId, catId) {
+  var cat = CATS.find(function(c){ return c.id === catId; });
+  var item = cat.items.find(function(i){ return i.id === itemId; });
+  currentItem = { id: item.id, name: item.name, how: item.how, catLabel: cat.label };
+  document.getElementById('panel-title').textContent = item.name;
+  var prev = (state.actions[currentEventId] || []).filter(function(a){ return a.itemId === itemId; });
+  var today = new Date().toISOString().split('T')[0];
+  var html = '';
+  if (item.how) {
+    html += '<div style="font-size:11px;color:#aaa;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Comment activer</div>' +
+            '<div class="how-box">' + esc(item.how) + '</div>';
+  }
+  html += '<div style="border-top:1px solid #e8e6e0;margin-top:14px;padding-top:14px;">' +
+    '<div style="font-size:13px;font-weight:500;margin-bottom:10px;color:#1a1a1a;">Enregistrer une action</div>' +
+    '<div style="font-size:11px;color:#aaa;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Date de l\'action</div>' +
+    '<input class="inp" type="date" id="act-date" value="' + today + '" />' +
+    '<div style="font-size:11px;color:#aaa;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;margin-top:10px;">Note / statut</div>' +
+    '<textarea class="inp-ta" id="act-note" placeholder="Ex: CP envoyé, retour positif, relance J-3..."></textarea>' +
+    '<button class="btn-validate" onclick="saveAction()">✓ Valider l\'action</button>' +
+  '</div>';
+  if (prev.length) {
+    html += '<div class="prev-actions"><div class="section-label" style="margin-bottom:8px;">Historique (' + prev.length + ')</div>';
+    prev.slice().reverse().forEach(function(a) {
+      html += '<div class="prev-item"><div style="font-size:13px;color:#1a1a1a;">' + fmtDate(a.date) + '</div>' +
+        (a.note ? '<div style="font-size:12px;color:#666;margin-top:2px;">' + esc(a.note) + '</div>' : '') + '</div>';
+    });
+    html += '</div>';
+  }
+  document.getElementById('panel-body').innerHTML = html;
+  document.getElementById('panel-overlay').classList.add('open');
+}
+
+function closePanel() {
+  document.getElementById('panel-overlay').classList.remove('open');
+  currentItem = null;
+}
+
+function saveAction() {
+  var date = document.getElementById('act-date').value;
+  var note = document.getElementById('act-note').value.trim();
+  if (!date) { alert('Merci de saisir une date.'); return; }
+  if (!state.actions[currentEventId]) state.actions[currentEventId] = [];
+  state.actions[currentEventId].push({
+    itemId: currentItem.id,
+    itemName: currentItem.name,
+    catLabel: currentItem.catLabel,
+    date: date,
+    note: note,
+    ts: Date.now()
+  });
+  closePanel();
+  renderPlan('');
+}
+
+// ── HISTORY ───────────────────────────────────────────────────────────────
+function renderHistory() {
+  var el = document.getElementById('history-list');
+  if (!state.events.length) { el.innerHTML = '<div class="empty">Aucun événement créé.</div>'; return; }
+  el.innerHTML = state.events.map(function(evt) {
+    var acts = state.actions[evt.id] || [];
+    var doneIds = {};
+    acts.forEach(function(a){ doneIds[a.itemId] = true; });
+    var done = Object.keys(doneIds).length;
+    var b = dateBadge(evt.date);
+    var byCat = {};
+    acts.forEach(function(a) { if (!byCat[a.catLabel]) byCat[a.catLabel] = []; byCat[a.catLabel].push(a); });
+    var catsHtml = '';
+    Object.keys(byCat).forEach(function(cat) {
+      var tags = byCat[cat].map(function(a){ return '<span class="tag-done">' + esc(a.itemName) + '</span>'; }).join(' ');
+      catsHtml += '<div style="margin-top:8px;"><div style="font-size:11px;color:#aaa;margin-bottom:4px;">' + cat + '</div><div style="display:flex;flex-wrap:wrap;gap:4px;">' + tags + '</div></div>';
+    });
+    if (!catsHtml) catsHtml = '<div style="font-size:12px;color:#aaa;margin-top:6px;">Aucune action enregistrée.</div>';
+    return '<div class="hist-event">' +
+      '<div class="hist-event-hdr">' +
+        '<div class="event-date-badge"><div class="day">' + b.day + '</div><div class="month">' + b.month + '</div></div>' +
+        '<div style="flex:1;min-width:0;">' +
+          '<div class="event-name">' + esc(evt.name) + '</div>' +
+          '<div class="event-meta">' + (evt.type ? esc(evt.type) + ' · ' : '') + done + ' ligne' + (done!==1?'s':'') + ' activée' + (done!==1?'s':'') + ' / ' + TOTAL + '</div>' +
+        '</div>' +
+        '<button class="btn-back" onclick="openPlan(\'' + evt.id + '\')">Voir →</button>' +
+      '</div>' +
+      catsHtml +
+    '</div>';
+  }).join('');
+}
+
+function esc(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+
+// ── EXPORT / IMPORT ───────────────────────────────────────────────────────
+function exportData() {
+  if (!state.events.length) { alert('Aucun événement à sauvegarder.'); return; }
+  var json = JSON.stringify(state, null, 2);
+  var blob = new Blob([json], { type: 'application/json' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  var today = new Date().toISOString().split('T')[0];
+  a.download = 'eg-data-' + today + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function importData(event) {
+  var file = event.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var loaded = JSON.parse(e.target.result);
+      if (!loaded.events || !loaded.actions) { alert('Fichier invalide.'); return; }
+      state = loaded;
+      TOTAL = getAllItems().length;
+      gotoHome(document.querySelector('.tab'));
+      alert('Données chargées — ' + state.events.length + ' événement(s) retrouvé(s).');
+    } catch(err) {
+      alert('Erreur lors du chargement : fichier corrompu.');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+renderHome();
+
+</script>
+</body>
+</html>
